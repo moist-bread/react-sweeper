@@ -2,31 +2,20 @@
 import {
 	AeroSurface,
 	Gloss,
-	Card,
-	CardHeader,
-	CardFooter,
-	CardTitle,
-	CardContent,
-	Badge,
-} from "@frutiger.js/react";
-import {
 	Button,
-	IconFish,
-	IconClock,
 	IconZap,
 	IconLayers,
+	IconFish,
 	IconStar,
+	IconClock,
 } from "@frutiger.js/react";
-
-import { OptionsForm } from "./options";
-import { Options } from "./types";
 
 export function Device({ children }: { children: Array<React.JSX.Element> }) {
 	return (
 		<AeroSurface
 			variant="water"
 			hasGlossCap={false}
-			className="z-1 h-6/7 w-3/4 rounded-[120%_/_30%]! bg-linear-[180deg,#154f9e_0%,#5ba6e0f2_10%,#1d60b7d9_50%,#1054b568_90%,#154f9e_100%]! px-6!"
+			className="z-1 h-6/7 min-h-160 w-7xl min-w-7xl rounded-[120%_/_30%]! bg-linear-[180deg,#154f9e_0%,#5ba6e0f2_10%,#1d60b7d9_50%,#1054b568_90%,#154f9e_100%]! px-6!"
 		>
 			<AeroSurface
 				variant="chrome"
@@ -52,38 +41,16 @@ export function Device({ children }: { children: Array<React.JSX.Element> }) {
 export function SideButtons({
 	timer,
 	bombs,
-	options,
-	setOptions,
+	setPopVisibility,
 	handleGameRestart,
 }: {
 	timer: string;
 	bombs: string;
-	options: Options;
-	setOptions: React.Dispatch<React.SetStateAction<Options>>;
-	handleGameRestart: (o: Options) => void;
+	setPopVisibility: React.Dispatch<React.SetStateAction<boolean>>;
+	handleGameRestart: () => void;
 }) {
 	return (
 		<>
-			<Card variant="floating" className="absolute! left-0! w-sm! hidden!">
-				<CardHeader>
-					<CardTitle>HELLO</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<OptionsForm
-						options={options}
-						setOptions={setOptions}
-						handleGameRestart={handleGameRestart}
-					/>
-				</CardContent>
-				<CardFooter>
-					<Badge
-						variant="success"
-						icon={<IconLayers size={15} variant="outline" />}
-					>
-						width / heigth
-					</Badge>
-				</CardFooter>
-			</Card>
 			<AeroSurface
 				variant="chrome"
 				hasBevel="deep"
@@ -95,7 +62,7 @@ export function SideButtons({
 						variant="glass"
 						hasBevel="deep"
 						hasGlossCap={false}
-						className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[100%_50%_20%_20%_/_200%_100%_40%_40%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! pl-2! font-mono! text-2xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
+						className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[100%_50%_20%_20%_/_200%_100%_40%_40%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! font-mono! text-2xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
 					>
 						<Gloss
 							intensity="bright"
@@ -116,7 +83,7 @@ export function SideButtons({
 						size="lg"
 						leftIcon={<IconLayers size={50} variant="outline" />}
 						className="ml-2! h-1/5 rounded-[40%_20%_20%_20%_/_250%_100%_100%_40%]! before:rounded-[12%_/_90%]!"
-						onClick={() => handleGameRestart(options)}
+						onClick={() => setPopVisibility((v) => !v)}
 					></Button>
 					{/* bg-linear-[180deg,#ffffffb3_0%,#ffffff1a_48%,#ffffff_52%,#ffffff4d_100%] */}
 					<Button
@@ -124,20 +91,21 @@ export function SideButtons({
 						size="lg"
 						leftIcon={<IconFish size={100} variant="outline" />}
 						className="h-1/5 rounded-[12%_10%_10%_12%_/_90%_40%_40%_90%]! border-[#508b5f]/50! bg-linear-[180deg,#adf592_0%,#5bbb29_50%,#92ed68_100%]! before:rounded-[12%_/_90%]!"
-						onClick={() => handleGameRestart(options)}
+						onClick={handleGameRestart}
 					></Button>
+					{/* possibly make the start button be a STYLE selection for the background (sorta like dark mode) */}
 					<Button
 						variant="aero"
 						size="lg"
 						leftIcon={<IconStar size={50} variant="outline" />}
 						className="ml-2! h-1/5 rounded-[20%_20%_20%_40%_/_40%_100%_100%_250%]! before:rounded-[12%_/_90%]!"
-						onClick={() => handleGameRestart(options)}
+						onClick={handleGameRestart}
 					></Button>
 					<AeroSurface
 						variant="glass"
 						hasBevel="deep"
 						hasGlossCap={false}
-						className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[20%_20%_50%_100%_/_40%_40%_100%_200%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! pl-2! font-mono! text-xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
+						className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[20%_20%_50%_100%_/_40%_40%_100%_200%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! font-mono! text-xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
 					>
 						<Gloss
 							intensity="bright"

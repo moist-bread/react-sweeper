@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { GameStates, Row, Options } from "./types";
 import { GrassField } from "@frutiger.js/react";
+import { GameStates, Row, Options } from "./types";
 
 export function Background({ gameStatus }: { gameStatus: GameStates }) {
 	let color;
@@ -19,7 +19,7 @@ export function Background({ gameStatus }: { gameStatus: GameStates }) {
 	const pos = usePointerPosition();
 	return (
 		<div
-			className="absolute top-0 left-0 flex h-dvh w-full justify-center overflow-hidden bg-sky-800"
+			className="absolute top-0 left-0 flex h-dvh min-h-160 w-full min-w-7xl justify-center overflow-hidden bg-sky-800"
 			style={{ background: `var(--${color})` }}
 		>
 			<div
@@ -50,7 +50,13 @@ export function Background({ gameStatus }: { gameStatus: GameStates }) {
 				className="absolute right-0 bottom-0 h-0 w-0 border-x-125 border-b-150 border-solid border-x-transparent border-b-green-700/50"
 				style={{ transform: `translate(-${pos.x / 18}px, ${0}px)` }}
 			/>
-			<GrassField showFlowers={false} showDew={false} colorScheme="sunny" density="low"  className="absolute! bottom-0!" />
+			<GrassField
+				showFlowers={false}
+				showDew={false}
+				colorScheme="sunny"
+				density="low"
+				className="absolute! bottom-0!"
+			/>
 		</div>
 	);
 }

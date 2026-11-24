@@ -1,33 +1,65 @@
 "use client";
+import {
+	Select,
+	Button,
+	useToast,
+	WindowFrame,
+	IconLayers,
+} from "@frutiger.js/react";
 import { Options, Size, Difficulty } from "./types";
 
-export function ResetGame({
-	handleGameRestart,
-}: {
-	handleGameRestart: () => void;
-}) {
-	return (
-		<button
-			className="m-2 cursor-pointer bg-(--accent) p-2 font-bold"
-			onClick={() => handleGameRestart()}
-		>
-			RESET
-		</button>
-	);
-}
-
-export function OptionsForm({
+export default function OptionsPopUp({
 	options,
 	setOptions,
+	setOptPopVisible,
 	handleGameRestart,
 }: {
 	options: Options;
 	setOptions: React.Dispatch<React.SetStateAction<Options>>;
+	setOptPopVisible: React.Dispatch<React.SetStateAction<boolean>>;
 	handleGameRestart: (o: Options) => void;
+}) {
+	const { toast } = useToast();
+
+	return (
+		<WindowFrame
+			title="Edit Mine Field Options"
+			icon={<IconLayers size={20} variant="aero" />}
+			onClose={() => setOptPopVisible(false)}
+			onMinimize={() => setOptPopVisible(false)}
+			onMaximize={() => {
+				return;
+			}}
+			className="absolute! left-5! z-3! w-2xs!"
+		>
+			<OptionsForm
+				options={options}
+				handleOptionSubmit={(o: Options) => {
+					setOptions(o);
+					handleGameRestart(o);
+					setOptPopVisible(false);
+					toast({
+						title: "Mine Field Options Change",
+						description: `New Game board dimentions are now ${o.width} (w) by ${o.heigth} (h) with a difficulty of ${Difficulty[o.difficulty]}`,
+						variant: "success",
+						icon: <IconLayers size={20} />,
+					});
+				}}
+			/>
+		</WindowFrame>
+	);
+}
+
+function OptionsForm({
+	options,
+	handleOptionSubmit,
+}: {
+	options: Options;
+	handleOptionSubmit: (o: Options) => void;
 }) {
 	return (
 		<form
-			className="flex flex-col gap-5"
+			className="flex flex-col gap-5 text-left!"
 			method="post"
 			onSubmit={(e: React.SubmitEvent) => {
 				e.preventDefault();
@@ -36,79 +68,93 @@ export function OptionsForm({
 					heigth: parseInt(e.target.heigth.value),
 					difficulty: parseInt(e.target.difficulty.value),
 				};
-				setOptions(newOptions);
-				handleGameRestart(newOptions);
+				handleOptionSubmit(newOptions);
 			}}
 		>
-			<div className="flex flex-row gap-5">
-				<label className="flex flex-col">
-					HEIGTH:
-					<select
-						defaultValue={options.heigth}
-						id="heigth"
-						name="heigth"
-						className="w-xs cursor-pointer border px-2 py-1"
-						required
-					>
-						<option value={Size.EXTRASMALL}>
-							{Size.EXTRASMALL}
-						</option>
-						<option value={Size.SMALL}>{Size.SMALL}</option>
-						<option value={Size.AVERAGE}>{Size.AVERAGE}</option>
-						<option value={Size.LARGE}>{Size.LARGE}</option>
-					</select>
-				</label>
-			</div>
-			<div className="flex flex-row gap-5">
-				<label className="flex flex-col">
-					WIDTH:
-					<select
-						defaultValue={options.width}
-						id="width"
-						name="width"
-						className="w-xs cursor-pointer border px-2 py-1"
-						required
-					>
-						<option value={Size.EXTRASMALL}>
-							{Size.EXTRASMALL}
-						</option>
-						<option value={Size.SMALL}>{Size.SMALL}</option>
-						<option value={Size.AVERAGE}>{Size.AVERAGE}</option>
-						<option value={Size.LARGE}>{Size.LARGE}</option>
-						<option value={Size.EXTRALARGE}>
-							{Size.EXTRALARGE}
-						</option>
-					</select>
-				</label>
-			</div>
-
-			<div className="flex flex-row gap-5">
-				<label className="flex flex-col">
-					DIFFICULTY:
-					<select
-						defaultValue={options.difficulty}
-						id="difficulty"
-						name="difficulty"
-						className="w-xs cursor-pointer border px-2 py-1"
-						required
-					>
-						<option value={Difficulty.VERYEASY}>VERY EASY</option>
-						<option value={Difficulty.EASY}>EASY</option>
-						<option value={Difficulty.MEDIUM}>MEDIUM</option>
-						<option value={Difficulty.HARD}>HARD</option>
-						<option value={Difficulty.VERYHARD}>VERY HARD</option>
-					</select>
-				</label>
-			</div>
-
-			<div>
-				<button
-					className="mt-5 rounded-lg border bg-(--highlight) px-4 py-1 font-bold hover:cursor-pointer"
-					type="submit"
-				>
-					SUBMIT
-				</button>
-			</div>
+			<Select
+				id="heigth"
+				name="heigth"
+				label="HEIGTH:"
+				defaultValue={options.heigth}
+				required
+				options={[
+					{
+						value: String(Size.EXTRASMALL),
+						label: String(Size.EXTRASMALL),
+					},
+					{
+						value: String(Size.SMALL),
+						label: String(Size.SMALL),
+					},
+					{
+						value: String(Size.AVERAGE),
+						label: String(Size.AVERAGE),
+					},
+					{
+						value: String(Size.LARGE),
+						label: String(Size.LARGE),
+					},
+				]}
+			/>
+			<Select
+				id="width"
+				name="width"
+				label="WIDTH:"
+				defaultValue={options.width}
+				required
+				options={[
+					{
+						value: String(Size.EXTRASMALL),
+						label: String(Size.EXTRASMALL),
+					},
+					{
+						value: String(Size.SMALL),
+						label: String(Size.SMALL),
+					},
+					{
+						value: String(Size.AVERAGE),
+						label: String(Size.AVERAGE),
+					},
+					{
+						value: String(Size.LARGE),
+						label: String(Size.LARGE),
+					},
+					{
+						value: String(Size.EXTRALARGE),
+						label: String(Size.EXTRALARGE),
+					},
+				]}
+			/>
+			<Select
+				id="difficulty"
+				name="difficulty"
+				label="DIFFICULTY:"
+				defaultValue={options.difficulty}
+				required
+				options={[
+					{
+						value: String(Difficulty.VERYEASY),
+						label: "VERYEASY",
+					},
+					{
+						value: String(Difficulty.EASY),
+						label: "EASY",
+					},
+					{
+						value: String(Difficulty.MEDIUM),
+						label: "MEDIUM",
+					},
+					{
+						value: String(Difficulty.HARD),
+						label: "HARD",
+					},
+					{
+						value: String(Difficulty.VERYHARD),
+						label: "VERYHARD",
+					},
+				]}
+			/>
+			<Button type="submit">SUBMIT</Button>
 		</form>
 	);
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { IconStar, IconZap } from "@frutiger.js/react";
 import {
 	GameStates,
 	ClickType,
@@ -15,27 +16,19 @@ import {
 	toggleFlagAt,
 	exposeNeighours,
 } from "./changeMineField";
-import {
-	Button,
-	IconSparkles,
-	IconFish,
-	IconClock,
-	IconStar,
-	IconZap,
-} from "@frutiger.js/react";
 
 export default function GameBoard({
+	gameStatus,
 	options,
 	mineField,
 	setMineField,
-	gameStatus,
 }: {
+	gameStatus: GameStates;
 	options: Options;
 	mineField: Field;
 	setMineField: (f: Field) => void;
-	gameStatus: GameStates;
 }) {
-	console.log("re-rendering gameboard...");
+	// console.log("re-rendering gameboard...");
 
 	function handleClick(
 		tile: Tile,
@@ -54,7 +47,6 @@ export default function GameBoard({
 		} else if (clickType === "right") {
 			if (tile.mask !== true) setMineField(toggleFlagAt(mineField, y, x));
 		} else if (tile.mask === true) {
-			//console.log("double click", y, x);
 			setMineField(exposeNeighours(mineField, options.width, y, x));
 		}
 	}
@@ -160,7 +152,8 @@ function BoardTile({
 
 	if (options.heigth >= Size.LARGE) style += " size-4.5 text-xs rounded-xs!";
 	else if (options.width === Size.EXTRALARGE) style += " size-5 text-sm";
-	else if (options.heigth === Size.AVERAGE || options.width === Size.LARGE) style += " size-6 text-lg";
+	else if (options.heigth === Size.AVERAGE || options.width === Size.LARGE)
+		style += " size-6 text-lg";
 	else style += " size-9 text-2xl";
 
 	if (tile.mask === true) {
@@ -174,7 +167,7 @@ function BoardTile({
 			" border-2! border-(--foreground)! " +
 			(tile.type === "B" ? "bg-[#cfd439]" : "bg-transparent");
 	} else if (tile.mask === "flag") {
-		content = <IconStar size={27} variant="outline" color="#7cc866" />;
+		content = <IconStar size={27} variant="outline" color="#5cbc2a" />;
 		style += " bg-[#e6eff4]";
 	} else {
 		style += " bg-(--foreground)";
