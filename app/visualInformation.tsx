@@ -1,62 +1,89 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { GrassField } from "@frutiger.js/react";
 import { GameStates, Row, Options } from "./types";
 
 export function Background({ gameStatus }: { gameStatus: GameStates }) {
-	let color;
-	switch (gameStatus) {
-		case "lose":
-			color = "accent";
-			break;
-		case "win":
-			color = "highlight";
-			break;
-		default:
-			color = "sky";
-	}
+	const [frame, setFrame] = useState<number>(0);
+
+	const maxFrame: number = 2;
+	useEffect(() => {
+		let id: NodeJS.Timeout | null = null;
+		if (gameStatus !== "before" && gameStatus !== "during")
+			id = setInterval(() => {
+				setFrame((f) => (f >= maxFrame ? 0 : f + 1));
+			}, 200);
+		return () => {
+			if (id !== null) clearInterval(id);
+		};
+	}, [gameStatus]);
+
+	const srcClouds =
+		gameStatus !== "lose" ? "bg_top_clouds.png" : "bg_rainy_top_clouds.png";
 
 	const pos = usePointerPosition();
 	return (
-		<div
-			className="absolute top-0 left-0 flex h-dvh min-h-160 w-full min-w-7xl justify-center overflow-hidden bg-sky-800"
-			style={{ background: `var(--${color})` }}
-		>
-			<div
-				className="absolute bottom-4/5 h-full w-full bg-sky-100/50"
-				style={{ transform: `translate(${0}px, -${pos.y / 18}px)` }}
+		<div className="absolute h-dvh min-h-160 w-full min-w-7xl overflow-hidden">
+			<img
+				src="bg_sky.png"
+				className="pixelArt absolute top-0 left-0 w-full"
+				style={{
+					transform: `translate(${0}px, -${(pos.y - 100) / 5}px)`,
+				}}
 			/>
-			<div
-				className="absolute top-1/2 h-full w-full bg-green-500/50"
-				style={{ transform: `translate(${0}px, -${pos.y / 8}px)` }}
+
+			<img
+				src="bg_bottom_clouds.png"
+				className="pixelArt absolute -bottom-55 left-0 w-full"
+				style={{
+					transform: `translate(${0}px, -${pos.y / 8}px)`,
+				}}
 			/>
-			<div
-				className="absolute top-2/3 h-full w-full bg-green-500/50"
-				style={{ transform: `translate(${0}px, -${pos.y / 10}px)` }}
+			<img
+				src={srcClouds}
+				className="pixelArt absolute top-0 -left-10 w-full"
+				style={{
+					transform: `translate(${pos.x / 18}px, -${pos.y / 10}px)`,
+				}}
 			/>
-			<div
-				className="absolute top-3/4 h-full w-full bg-green-500/50"
-				style={{ transform: `translate(${0}px, -${pos.y / 15}px)` }}
+
+			<img
+				src="bg_back_grass.png"
+				className="pixelArt absolute -bottom-50 left-0 w-full"
+				style={{
+					transform: `translate(${0}px, -${pos.y / 15}px)`,
+				}}
 			/>
-			<div
-				className="absolute bottom-0 left-0 h-0 w-0 border-x-125 border-b-150 border-solid border-x-transparent border-b-green-700/50"
-				style={{ transform: `translate(-${pos.x / 18}px, ${0}px)` }}
+			<img
+				src="bg_front_grass.png"
+				className="pixelArt absolute -bottom-25 left-0 w-full"
+				style={{
+					transform: `translate(${0}px, -${pos.y / 20}px)`,
+				}}
 			/>
-			<div
-				className="absolute bottom-0 h-0 w-0 border-x-125 border-b-150 border-solid border-x-transparent border-b-green-700/50"
-				style={{ transform: `translate(-${pos.x / 25}px, ${0}px)` }}
-			/>
-			<div
-				className="absolute right-0 bottom-0 h-0 w-0 border-x-125 border-b-150 border-solid border-x-transparent border-b-green-700/50"
-				style={{ transform: `translate(-${pos.x / 18}px, ${0}px)` }}
-			/>
-			<GrassField
-				showFlowers={false}
-				showDew={false}
-				colorScheme="sunny"
-				density="low"
-				className="absolute! bottom-0!"
-			/>
+			{gameStatus === "lose" && (
+				<img
+					src="bg_rainy_filter.png"
+					className="pixelArt absolute top-0 left-0 w-full"
+				/>
+			)}
+			{gameStatus === "lose" && (
+				<img
+					src={"bg_rain_" + frame + ".png"}
+					className="pixelArt absolute top-0 -left-10 w-full"
+					style={{
+						transform: `translate(${pos.x / 18}px, -${pos.y / 10}px)`,
+					}}
+				/>
+			)}
+			{gameStatus === "win" && (
+				<img
+					src={"bg_bubbles_" + frame + ".png"}
+					className="pixelArt absolute top-0 -left-10 w-full"
+					style={{
+						transform: `translate(${pos.x / 18}px, -${pos.y / 10}px)`,
+					}}
+				/>
+			)}
 		</div>
 	);
 }

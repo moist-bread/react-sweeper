@@ -134,7 +134,7 @@ function OptionsForm({
 				options={[
 					{
 						value: String(Difficulty.VERYEASY),
-						label: "VERYEASY",
+						label: "VERY EASY",
 					},
 					{
 						value: String(Difficulty.EASY),
@@ -150,7 +150,7 @@ function OptionsForm({
 					},
 					{
 						value: String(Difficulty.VERYHARD),
-						label: "VERYHARD",
+						label: "VERY HARD",
 					},
 				]}
 			/>

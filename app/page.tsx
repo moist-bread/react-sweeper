@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ToastProvider } from "@frutiger.js/react";
+import { ToastProvider, Button, IconFish } from "@frutiger.js/react";
 import {
 	GameStates,
 	Tile,
@@ -19,33 +19,38 @@ import { getTimer, bombCounter, Background } from "./visualInformation";
 import GameBoard from "./gameBoard";
 
 // !! TO-DO
-// -- restyle the background
-// -- re-add the :hover bg-linear for the fish button
-// -- add bubbles on WIN
+// -- re-add the :hover bg-linear for the fish button (device.tsx)
 
 export default function Home() {
-	const [options, setOptions] = useState<Options>({
-		width: Size.LARGE,
-		heigth: Size.AVERAGE,
-		difficulty: Difficulty.VERYHARD,
-	});
+	const [showGame, setShowGame] = useState<boolean>(false);
 
 	return (
 		<div className="flex h-full w-full place-items-center justify-center-safe bg-(--foreground)">
 			<ToastProvider>
-				<Interface options={options} setOptions={setOptions} />
+				{showGame && <MineSweeper />}
+				{!showGame && <Background gameStatus="before" />}
+				{!showGame && (
+					<div className="flex h-full w-full flex-col place-items-center justify-center-safe">
+						<Button
+							size="lg"
+							leftIcon={<IconFish size={30} variant="outline" />}
+							onClick={() => setShowGame(true)}
+						>
+							START GAME
+						</Button>
+					</div>
+				)}
 			</ToastProvider>
 		</div>
 	);
 }
 
-function Interface({
-	options,
-	setOptions,
-}: {
-	options: Options;
-	setOptions: React.Dispatch<React.SetStateAction<Options>>;
-}) {
+function MineSweeper() {
+	const [options, setOptions] = useState<Options>({
+		width: Size.LARGE,
+		heigth: Size.AVERAGE,
+		difficulty: Difficulty.VERYHARD,
+	});
 	const [fieldHistory, setFieldHistory] = useState<History>({
 		past: null,
 		present: Array<Row | null>(options.heigth)

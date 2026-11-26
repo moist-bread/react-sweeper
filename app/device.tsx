@@ -84,15 +84,15 @@ export function SideButtons({
 						leftIcon={<IconLayers size={50} variant="outline" />}
 						className="ml-2! h-1/5 rounded-[40%_20%_20%_20%_/_250%_100%_100%_40%]! before:rounded-[12%_/_90%]!"
 						onClick={() => setPopVisibility((v) => !v)}
-					></Button>
+					/>
 					{/* bg-linear-[180deg,#ffffffb3_0%,#ffffff1a_48%,#ffffff_52%,#ffffff4d_100%] */}
 					<Button
 						variant="aero"
 						size="lg"
-						leftIcon={<IconFish size={100} variant="outline" />}
-						className="h-1/5 rounded-[12%_10%_10%_12%_/_90%_40%_40%_90%]! border-[#508b5f]/50! bg-linear-[180deg,#adf592_0%,#5bbb29_50%,#92ed68_100%]! before:rounded-[12%_/_90%]!"
+						leftIcon={<IconFish size={90} variant="outline" />}
+						className="h-1/5 rounded-[12%_10%_10%_12%_/_90%_40%_40%_90%]! border-[#508b5f]/50! bg-linear-[180deg,#adf592_0%,#5bbb29_50%,#92ed68_100%]! pr-10! before:rounded-[12%_/_90%]!"
 						onClick={handleGameRestart}
-					></Button>
+					/>
 					{/* possibly make the start button be a STYLE selection for the background (sorta like dark mode) */}
 					<Button
 						variant="aero"
@@ -100,7 +100,7 @@ export function SideButtons({
 						leftIcon={<IconStar size={50} variant="outline" />}
 						className="ml-2! h-1/5 rounded-[20%_20%_20%_40%_/_40%_100%_100%_250%]! before:rounded-[12%_/_90%]!"
 						onClick={handleGameRestart}
-					></Button>
+					/>
 					<AeroSurface
 						variant="glass"
 						hasBevel="deep"
