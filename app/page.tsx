@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
-import { ToastProvider, Button, IconFish } from "@frutiger.js/react";
+import { useEffect, useState, useContext } from "react";
+import useSound from "use-sound";
+import { ToastProvider, Button } from "@frutiger.js/react";
 import {
 	GameStates,
 	Tile,
@@ -11,37 +12,70 @@ import {
 	Difficulty,
 	Size,
 } from "./types";
+import { OptionsContext, SetOptionsContext } from "./contexts/optionsContext";
+import { SfxContext, SetSfxContext } from "./contexts/sfxContext";
 import useUndoRedo from "./useUndoRedo";
-import { checkWinCondition } from "./changeMineField";
 import OptionsPopUp from "./options";
 import { Device, SideButtons, Display } from "./device";
-import { getTimer, bombCounter, Background } from "./visualInformation";
 import GameBoard from "./gameBoard";
-
-// !! TO-DO
-// -- re-add the :hover bg-linear for the fish button (device.tsx)
+import { getTimer, bombCounter, Background } from "./visualInformation";
+import { checkWinCondition } from "./changeMineField";
 
 export default function Home() {
 	const [showGame, setShowGame] = useState<boolean>(false);
+	const [sfx, setSfx] = useState<boolean>(true);
+	const [playStartUp] = useSound("/sound/start-up.mp3", {
+		soundEnabled: sfx,
+		volume: 0.1,
+	});
+	const [playBeep] = useSound("/sound/beep.mp3", {
+		soundEnabled: sfx,
+		volume: 0.15,
+	});
 
 	return (
 		<div className="flex h-full w-full place-items-center justify-center-safe bg-(--foreground)">
-			<ToastProvider>
+			<ApplyContexts sfx={sfx} setSfx={setSfx}>
 				{showGame && <MineSweeper />}
-				{!showGame && <Background gameStatus="before" />}
 				{!showGame && (
-					<div className="flex h-full w-full flex-col place-items-center justify-center-safe">
+					<div className="flex h-full w-full flex-col place-items-center justify-center-safe gap-15">
+						<Background gameStatus="before" />
+						<img
+							src="fish_logo.png"
+							className="pixelArt z-2 w-4xl"
+						/>
 						<Button
 							size="lg"
-							leftIcon={<IconFish size={30} variant="outline" />}
-							onClick={() => setShowGame(true)}
+							onClick={() => {
+								setShowGame(true);
+								playBeep();
+								playStartUp();
+							}}
 						>
 							START GAME
 						</Button>
 					</div>
 				)}
-			</ToastProvider>
+			</ApplyContexts>
 		</div>
+	);
+}
+
+function ApplyContexts({
+	children,
+	sfx,
+	setSfx,
+}: {
+	children: Array<false | React.JSX.Element>;
+	sfx: boolean;
+	setSfx: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
+	return (
+		<ToastProvider>
+			<SfxContext value={sfx}>
+				<SetSfxContext value={setSfx}>{children}</SetSfxContext>
+			</SfxContext>
+		</ToastProvider>
 	);
 }
 
@@ -62,7 +96,23 @@ function MineSweeper() {
 	});
 	const [optPopVisible, setOptPopVisible] = useState<boolean>(false);
 
+	const sfx = useContext(SfxContext);
+	const [playChimes] = useSound("/sound/chimes.mp3", {
+		soundEnabled: sfx,
+		volume: 0.15,
+	});
+	const [playParty, { sound }] = useSound("/sound/party.mp3", {
+		soundEnabled: sfx,
+		interrupt: true,
+		volume: 0.15,
+	});
+	const [playChord] = useSound("/sound/chord.mp3", {
+		soundEnabled: sfx,
+		volume: 0.15,
+	});
+
 	function handleGameRestart(o: Options) {
+		playChimes();
 		setFieldHistory({
 			past: null,
 			present: Array<Row | null>(o.heigth)
@@ -80,40 +130,53 @@ function MineSweeper() {
 	useUndoRedo(fieldHistory, setFieldHistory);
 	const gameStatus: GameStates = detectGameState(fieldHistory.present);
 
+	useEffect(() => {
+		switch (gameStatus) {
+			case "win":
+				playParty();
+				break;
+			case "lose":
+				playChord();
+				break;
+			default:
+				sound?.stop();
+				break;
+		}
+	}, [gameStatus]);
+
 	return (
-		<>
-			{optPopVisible && (
-				<OptionsPopUp
-					options={options}
-					setOptions={setOptions}
-					setOptPopVisible={setOptPopVisible}
-					handleGameRestart={handleGameRestart}
-				/>
-			)}
-			<Device>
-				<SideButtons
-					timer={getTimer(gameStatus)}
-					bombs={bombCounter(options, fieldHistory.present)}
-					setPopVisibility={setOptPopVisible}
-					handleGameRestart={() => handleGameRestart(options)}
-				/>
-				<Display>
-					<GameBoard
-						gameStatus={gameStatus}
-						options={options}
-						mineField={fieldHistory.present}
-						setMineField={(f: Field) =>
-							setFieldHistory({
-								past: fieldHistory.present,
-								present: f,
-								future: null,
-							})
-						}
+		<OptionsContext value={options}>
+			<SetOptionsContext value={setOptions}>
+				{optPopVisible && (
+					<OptionsPopUp
+						setOptPopVisible={setOptPopVisible}
+						handleGameRestart={handleGameRestart}
 					/>
-				</Display>
-			</Device>
-			<Background gameStatus={gameStatus} />
-		</>
+				)}
+				<Device>
+					<SideButtons
+						timer={getTimer(gameStatus)}
+						bombs={bombCounter(options, fieldHistory.present)}
+						setPopVisibility={setOptPopVisible}
+						handleGameRestart={() => handleGameRestart(options)}
+					/>
+					<Display>
+						<GameBoard
+							gameStatus={gameStatus}
+							mineField={fieldHistory.present}
+							setMineField={(f: Field) =>
+								setFieldHistory({
+									past: fieldHistory.present,
+									present: f,
+									future: null,
+								})
+							}
+						/>
+					</Display>
+				</Device>
+				<Background gameStatus={gameStatus} />
+			</SetOptionsContext>
+		</OptionsContext>
 	);
 }
 

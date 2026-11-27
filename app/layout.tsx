@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import {
-	Noto_Sans_Symbols_2,
-	Roboto_Mono,
-	Roboto_Serif,
-} from "next/font/google";
+import { Roboto_Mono, Roboto_Serif } from "next/font/google";
 
 import "./globals.css";
-import '@frutiger.js/core/styles.css';
+import "@frutiger.js/core/styles.css";
 
 const robotoMono = Roboto_Mono({
 	variable: "--font-roboto-mono",
@@ -15,12 +11,6 @@ const robotoMono = Roboto_Mono({
 
 const robotoSans = Roboto_Serif({
 	variable: "--font-roboto-sans",
-	subsets: ["latin"],
-});
-
-const notoSansSymbols = Noto_Sans_Symbols_2({
-	variable: "--font-noto-sans-symbols",
-	weight: "400",
 	subsets: ["latin"],
 });
 
@@ -33,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
 		<html
 			lang="en"
-			className={`${robotoMono.variable} ${robotoSans.variable} ${notoSansSymbols.variable} h-full antialiased`}
+			className={`${robotoMono.variable} ${robotoSans.variable} h-full antialiased`}
 		>
 			<head>
 				<meta
@@ -41,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 					content="width=device-width, initial-scale=1.0"
 				/>
 			</head>
-			<body className="flex min-h-full h-full flex-col place-items-center justify-center-safe text-center font-mono">
+			<body className="flex h-full min-h-full flex-col place-items-center justify-center-safe text-center font-mono">
 				{children}
 			</body>
 		</html>

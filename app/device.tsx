@@ -1,4 +1,6 @@
 "use client";
+import { useContext } from "react";
+import { SetSfxContext } from "./contexts/sfxContext";
 import {
 	AeroSurface,
 	Gloss,
@@ -49,75 +51,73 @@ export function SideButtons({
 	setPopVisibility: React.Dispatch<React.SetStateAction<boolean>>;
 	handleGameRestart: () => void;
 }) {
+	const setSfx = useContext(SetSfxContext);
 	return (
-		<>
-			<AeroSurface
-				variant="chrome"
-				hasBevel="deep"
-				hasGlossCap={false}
-				className="h-full w-1/5 place-self-center rounded-[90%_40%_40%_90%_/_100%_10%_10%_100%]! bg-linear-[180deg,#e1e8f3_0%,#ffffff_8%,#e2e8f0_35%,#94a3b8_50%,#cbd5e1_52%,#f8fafc_92%,#e1e8f3_100%]! p-3.5! py-5!"
-			>
-				<div className="flex h-full flex-col justify-between">
-					<AeroSurface
-						variant="glass"
-						hasBevel="deep"
-						hasGlossCap={false}
-						className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[100%_50%_20%_20%_/_200%_100%_40%_40%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! font-mono! text-2xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
-					>
-						<Gloss
-							intensity="bright"
-							color="aurora"
-							className="rounded-[5%_25%_50%_50%_/_10%_100%_100%_10%]! opacity-45!"
-						/>
-						<Gloss
-							intensity="bright"
-							color="aurora"
-							className="h-full! opacity-20!"
-						/>
-						<IconZap size={25} variant="outline" />
-						{bombs}
-					</AeroSurface>
+		<AeroSurface
+			variant="chrome"
+			hasBevel="deep"
+			hasGlossCap={false}
+			className="h-full w-1/5 place-self-center rounded-[90%_40%_40%_90%_/_100%_10%_10%_100%]! bg-linear-[180deg,#e1e8f3_0%,#ffffff_8%,#e2e8f0_35%,#94a3b8_50%,#cbd5e1_52%,#f8fafc_92%,#e1e8f3_100%]! p-3.5! py-5!"
+		>
+			<div className="flex h-full flex-col justify-between">
+				<AeroSurface
+					variant="glass"
+					hasBevel="deep"
+					hasGlossCap={false}
+					className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[100%_50%_20%_20%_/_200%_100%_40%_40%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! font-mono! text-2xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
+				>
+					<Gloss
+						intensity="bright"
+						color="aurora"
+						className="rounded-[5%_25%_50%_50%_/_10%_100%_100%_10%]! opacity-45!"
+					/>
+					<Gloss
+						intensity="bright"
+						color="aurora"
+						className="h-full! opacity-20!"
+					/>
+					<IconZap size={25} variant="outline" />
+					{bombs}
+				</AeroSurface>
 
-					<Button
-						variant="aero"
-						size="lg"
-						leftIcon={<IconLayers size={50} variant="outline" />}
-						className="ml-2! h-1/5 rounded-[40%_20%_20%_20%_/_250%_100%_100%_40%]! before:rounded-[12%_/_90%]!"
-						onClick={() => setPopVisibility((v) => !v)}
+				<Button
+					variant="aero"
+					size="lg"
+					leftIcon={<IconLayers size={50} variant="outline" />}
+					className="ml-2! h-1/5 rounded-[40%_20%_20%_20%_/_250%_100%_100%_40%]! before:rounded-[12%_/_90%]!"
+					onClick={() => setPopVisibility((v) => !v)}
+				/>
+				{/* bg-linear-[180deg,#ffffffb3_0%,#ffffff1a_48%,#ffffff_52%,#ffffff4d_100%] */}
+				<Button
+					variant="aero"
+					size="lg"
+					leftIcon={<IconFish size={90} variant="outline" />}
+					className="h-1/5 rounded-[12%_10%_10%_12%_/_90%_40%_40%_90%]! border-[#508b5f]/50! bg-linear-[180deg,#F7BF8B_0%,#DC6B09_50%,#F7A45A_100%]! pr-10! before:rounded-[12%_/_90%]!"
+					onClick={handleGameRestart}
+				/>
+				<Button
+					variant="aero"
+					size="lg"
+					leftIcon={<IconStar size={50} variant="outline" />}
+					className="ml-2! h-1/5 rounded-[20%_20%_20%_40%_/_40%_100%_100%_250%]! bg-linear-[180deg,#adf592_0%,#5bbb29_50%,#92ed68_100%]! before:rounded-[12%_/_90%]!"
+					onClick={() => setSfx((s) => !s)}
+				/>
+				<AeroSurface
+					variant="glass"
+					hasBevel="deep"
+					hasGlossCap={false}
+					className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[20%_20%_50%_100%_/_40%_40%_100%_200%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! font-mono! text-xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
+				>
+					<Gloss
+						intensity="bright"
+						color="aurora"
+						className="rounded-[5%_25%_50%_50%_/_10%_100%_100%_10%]! opacity-25!"
 					/>
-					{/* bg-linear-[180deg,#ffffffb3_0%,#ffffff1a_48%,#ffffff_52%,#ffffff4d_100%] */}
-					<Button
-						variant="aero"
-						size="lg"
-						leftIcon={<IconFish size={90} variant="outline" />}
-						className="h-1/5 rounded-[12%_10%_10%_12%_/_90%_40%_40%_90%]! border-[#508b5f]/50! bg-linear-[180deg,#adf592_0%,#5bbb29_50%,#92ed68_100%]! pr-10! before:rounded-[12%_/_90%]!"
-						onClick={handleGameRestart}
-					/>
-					{/* possibly make the start button be a STYLE selection for the background (sorta like dark mode) */}
-					<Button
-						variant="aero"
-						size="lg"
-						leftIcon={<IconStar size={50} variant="outline" />}
-						className="ml-2! h-1/5 rounded-[20%_20%_20%_40%_/_40%_100%_100%_250%]! before:rounded-[12%_/_90%]!"
-						onClick={handleGameRestart}
-					/>
-					<AeroSurface
-						variant="glass"
-						hasBevel="deep"
-						hasGlossCap={false}
-						className="ml-7! flex h-1/6 flex-row place-items-center justify-center-safe gap-2 rounded-[20%_20%_50%_100%_/_40%_40%_100%_200%]! bg-radial-[at_5%_5%]! from-[#4b7fd0]! via-blue-400! to-[#163985]! to-90%! font-mono! text-xl! font-bold shadow-lg shadow-[#0d2a60]/60 text-shadow-lg before:rounded-lg!"
-					>
-						<Gloss
-							intensity="bright"
-							color="aurora"
-							className="rounded-[5%_25%_50%_50%_/_10%_100%_100%_10%]! opacity-25!"
-						/>
-						<IconClock size={25} variant="outline" />
-						{timer}
-					</AeroSurface>
-				</div>
-			</AeroSurface>
-		</>
+					<IconClock size={25} variant="outline" />
+					{timer}
+				</AeroSurface>
+			</div>
+		</AeroSurface>
 	);
 }
 

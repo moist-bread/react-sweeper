@@ -1,5 +1,6 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useContext } from "react";
+import useSound from "use-sound";
 import { IconStar, IconZap } from "@frutiger.js/react";
 import {
 	GameStates,
@@ -10,6 +11,8 @@ import {
 	Options,
 	Size,
 } from "./types";
+import { OptionsContext } from "./contexts/optionsContext";
+import { SfxContext } from "./contexts/sfxContext";
 import {
 	generateMineField,
 	floodMaskField,
@@ -19,16 +22,23 @@ import {
 
 export default function GameBoard({
 	gameStatus,
-	options,
 	mineField,
 	setMineField,
 }: {
 	gameStatus: GameStates;
-	options: Options;
 	mineField: Field;
 	setMineField: (f: Field) => void;
 }) {
-	// console.log("re-rendering gameboard...");
+	const options: Options = useContext(OptionsContext);
+	const sfx = useContext(SfxContext);
+	const [playBeep] = useSound("/sound/beep.mp3", {
+		soundEnabled: sfx,
+		volume: 0.1,
+	});
+	const [playClick] = useSound("/sound/click.mp3", {
+		soundEnabled: sfx,
+		volume: 0.1,
+	});
 
 	function handleClick(
 		tile: Tile,
@@ -39,41 +49,37 @@ export default function GameBoard({
 		if (gameStatus === "lose" || gameStatus === "win") return;
 		if (clickType === "left") {
 			if (tile.mask !== false) return;
-
-			if (gameStatus === "before") {
-				const newGen: Field = generateMineField(options, y, x);
-				setMineField(floodMaskField(newGen, options.width, y, x));
-			} else setMineField(floodMaskField(mineField, options.width, y, x));
+			playBeep();
+			let newGen: Field | null = null;
+			if (gameStatus === "before")
+				newGen = generateMineField(options, y, x);
+			setMineField(
+				floodMaskField(newGen ?? mineField, options.width, y, x),
+			);
 		} else if (clickType === "right") {
-			if (tile.mask !== true) setMineField(toggleFlagAt(mineField, y, x));
+			if (tile.mask !== true) {
+				playClick();
+				setMineField(toggleFlagAt(mineField, y, x));
+			}
 		} else if (tile.mask === true) {
+			playBeep();
 			setMineField(exposeNeighours(mineField, options.width, y, x));
 		}
 	}
 
 	const rows = mineField.map((r, i) => {
-		return (
-			<BoardRow
-				key={i}
-				row={r}
-				handleClick={handleClick}
-				y={i}
-				options={options}
-			/>
-		);
+		return <BoardRow key={i} row={r} handleClick={handleClick} y={i} />;
 	});
 
 	return (
-		<>
-			<div
-				className="m-5 flex flex-col gap-1 p-2"
-				onContextMenu={(e) => {
-					e.preventDefault();
-				}}
-			>
-				{rows}
-			</div>
-		</>
+		<div
+			className="m-5 flex flex-col gap-1 p-2"
+			onContextMenu={(e) => {
+				e.preventDefault();
+			}}
+		>
+			{rows}
+		</div>
 	);
 }
 
@@ -81,7 +87,6 @@ function BoardRow({
 	row,
 	handleClick,
 	y,
-	options,
 }: {
 	row: Row;
 	handleClick: (
@@ -91,18 +96,10 @@ function BoardRow({
 		clickType: ClickType,
 	) => void;
 	y: number;
-	options: Options;
 }) {
 	const tiles = row.map((t, i) => {
 		return (
-			<BoardTile
-				key={i}
-				tile={t}
-				handleClick={handleClick}
-				y={y}
-				x={i}
-				options={options}
-			/>
+			<BoardTile key={i} tile={t} handleClick={handleClick} y={y} x={i} />
 		);
 	});
 	return <div className="flex flex-row gap-1">{tiles}</div>;
@@ -113,7 +110,6 @@ function BoardTile({
 	handleClick,
 	y,
 	x,
-	options,
 }: {
 	tile: Tile;
 	handleClick: (
@@ -124,8 +120,8 @@ function BoardTile({
 	) => void;
 	y: number;
 	x: number;
-	options: Options;
 }) {
+	const options = useContext(OptionsContext);
 	const leftActive = useRef<boolean>(false);
 	const rightActive = useRef<boolean>(false);
 

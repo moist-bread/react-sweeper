@@ -1,4 +1,5 @@
 "use client";
+import { useContext } from "react";
 import {
 	Select,
 	Button,
@@ -6,16 +7,13 @@ import {
 	WindowFrame,
 	IconLayers,
 } from "@frutiger.js/react";
+import { OptionsContext, SetOptionsContext } from "./contexts/optionsContext";
 import { Options, Size, Difficulty } from "./types";
 
 export default function OptionsPopUp({
-	options,
-	setOptions,
 	setOptPopVisible,
 	handleGameRestart,
 }: {
-	options: Options;
-	setOptions: React.Dispatch<React.SetStateAction<Options>>;
 	setOptPopVisible: React.Dispatch<React.SetStateAction<boolean>>;
 	handleGameRestart: (o: Options) => void;
 }) {
@@ -33,9 +31,7 @@ export default function OptionsPopUp({
 			className="absolute! left-5! z-3! w-2xs!"
 		>
 			<OptionsForm
-				options={options}
 				handleOptionSubmit={(o: Options) => {
-					setOptions(o);
 					handleGameRestart(o);
 					setOptPopVisible(false);
 					toast({
@@ -51,12 +47,13 @@ export default function OptionsPopUp({
 }
 
 function OptionsForm({
-	options,
 	handleOptionSubmit,
 }: {
-	options: Options;
 	handleOptionSubmit: (o: Options) => void;
 }) {
+	const options = useContext(OptionsContext);
+	const setOptions = useContext(SetOptionsContext);
+
 	return (
 		<form
 			className="flex flex-col gap-5 text-left!"
@@ -68,6 +65,7 @@ function OptionsForm({
 					heigth: parseInt(e.target.heigth.value),
 					difficulty: parseInt(e.target.difficulty.value),
 				};
+				setOptions(newOptions);
 				handleOptionSubmit(newOptions);
 			}}
 		>

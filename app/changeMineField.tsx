@@ -146,6 +146,5 @@ export function checkWinCondition(mineField: Field) {
 			if (tile.type !== "B" && tile.mask !== true) return false;
 		}
 	}
-	// console.log("WON!");
 	return true;
 }
